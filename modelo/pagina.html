@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verdade ou narrativa — ASSUNTO</title>
+<!--
+  Modelo do kit verdade-ou-narrativa (https://github.com/inematds/verdade-ou-narrativa).
+  Quem preenche (a IA) mexe SÓ no bloco <script id="dados"> abaixo e no <title>.
+  Selos válidos: "comprovado", "teoria", "narrativa", "nao-conferido". "idioma": "pt", "en" ou "es" (rótulos da página).
+  Todo selo, menos "nao-conferido", precisa de fonte com link (http...). Confira com: python3 confere.py <arquivo>.html
+-->
+<script type="application/json" id="dados">
+{
+  "idioma": "pt",
+  "assunto": "ESCREVA O ASSUNTO EM UMA FRASE",
+  "origem": "de onde veio: vídeo, post, notícia, conversa (sem copiar o conteúdo)",
+  "conferido_em": "AAAA-MM-DD",
+  "busca_na_internet": true,
+  "afirmacoes": [
+    {
+      "texto": "A afirmação, com as suas palavras",
+      "selo": "comprovado",
+      "porque": "Uma frase que explica o selo.",
+      "fonte": {"nome": "Nome da fonte", "url": "https://exemplo.org/pagina"}
+    },
+    {
+      "texto": "Outra afirmação",
+      "selo": "nao-conferido",
+      "porque": "Procurei em tal e tal lugar e não achei fonte.",
+      "fonte": null
+    }
+  ],
+  "em_uma_frase": "O que no assunto é verdade e o que é narrativa."
+}
+</script>
+<style>
+:root{--bg:#0c0c10;--card:#16161d;--line:#2a2a35;--txt:#ececf1;--mut:#a1a1b0;--amb:#FACC15;
+  --ok:#22c55e;--te:#eab308;--na:#ef4444;--nc:#94a3b8}
+@media (prefers-color-scheme:light){:root{--bg:#fafaf9;--card:#fff;--line:#e4e4e7;--txt:#18181b;--mut:#52525b;--amb:#a16207;--ok:#15803d;--te:#a16207;--na:#b91c1c;--nc:#475569}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:32px 20px 64px}
+h1{font:800 clamp(1.6rem,4vw,2.4rem)/1.2 Sora,Inter,sans-serif;margin:.2em 0}
+.kicker{font:800 .8rem Sora,Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--amb);margin:0}
+.mut{color:var(--mut)}
+.placar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:24px 0 8px}
+.placar div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.placar b{display:block;font:800 1.8rem Sora,Inter,sans-serif}
+.placar span{font-size:.85rem;color:var(--mut)}
+.barra{display:flex;height:12px;border-radius:999px;overflow:hidden;background:var(--line);margin:8px 0 24px}
+.barra i{display:block;height:100%;width:0;transition:width 1s}
+.frase{background:var(--card);border-left:4px solid var(--amb);border-radius:8px;padding:14px 18px;font-weight:600}
+.cartoes{display:grid;gap:14px;margin:28px 0}
+.cartao{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px 14px 18px;
+  opacity:0;transform:translateY(12px);transition:opacity .5s,transform .5s}
+.cartao.on{opacity:1;transform:none}
+.cartao .n{font:700 .8rem Sora,Inter,sans-serif;color:var(--mut)}
+.cartao h3{margin:.2em 0 .4em;font:700 1.08rem/1.4 Sora,Inter,sans-serif}
+.cartao p{margin:.3em 0}
+.selo{display:inline-block;font:800 .8rem Sora,Inter,sans-serif;border:2px solid;border-radius:8px;padding:2px 10px;
+  transform:scale(1.8) rotate(-8deg);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.cartao.carimbo .selo{transform:rotate(-3deg);opacity:1}
+.s-comprovado{color:var(--ok)}.s-teoria{color:var(--te)}.s-narrativa{color:var(--na)}.s-nao-conferido{color:var(--nc)}
+.cartao.k-comprovado{border-left:5px solid var(--ok)}.cartao.k-teoria{border-left:5px solid var(--te)}
+.cartao.k-narrativa{border-left:5px solid var(--na)}.cartao.k-nao-conferido{border-left:5px solid var(--nc)}
+.cartao.k-comprovado .selo{color:var(--ok)}.cartao.k-teoria .selo{color:var(--te)}
+.cartao.k-narrativa .selo{color:var(--na)}.cartao.k-nao-conferido .selo{color:var(--nc)}
+a{color:var(--amb)}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.legenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:18px 0}
+.legenda div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:.88rem}
+button{font:700 .85rem Inter,sans-serif;background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 14px;cursor:pointer}
+footer{margin-top:40px;font-size:.85rem;color:var(--mut)}
+@media (max-width:560px){.placar{grid-template-columns:repeat(2,1fr)}
+  table,tbody,tr,td,th{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}td,th{border:0;padding:2px 0}}
+@media (prefers-reduced-motion:reduce){.cartao,.selo,.barra i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="kicker" id="kicker"></p>
+<h1 id="assunto"></h1>
+<p class="mut" id="origem"></p>
+<div class="placar" id="placar"></div>
+<div class="barra" id="barra" aria-hidden="true"></div>
+<p class="frase" id="frase"></p>
+<div class="legenda" id="legenda"></div>
+<p><button type="button" id="repetir"></button></p>
+<div class="cartoes" id="cartoes"></div>
+<h2 id="t-tabela"></h2>
+<table><thead><tr id="t-cab"></tr></thead><tbody id="tabela"></tbody></table>
+<footer id="rodape"></footer>
+</div>
+<script>
+(function(){
+  var TXT={
+   pt:{kicker:"Verdade ou narrativa",nomes:["✅ Comprovado","🟡 Teoria sem prova","❌ Narrativa","❔ Não deu para conferir"],
+     leg:["medido, testado ou documentado, com fonte.","hipótese séria, ainda não confirmada. Não quer dizer falso.","contado como fato, mas é história, exagero ou a fonte diz outra coisa.","não achamos fonte. É honesto dizer isso."],
+     origem:"Origem: ",em:" · conferido em ",com:" · com busca na internet",sem:" · sem busca na internet (pelo que a IA já sabia)",
+     af:function(i,t){return "Afirmação "+i+" de "+t+"  "},porque:"Por quê: ",fonte:"Fonte: ",semfonte:"sem fonte",repetir:"Repetir os carimbos",
+     tabela:"Tabela",cab:["Nº","Afirmação","Selo","Fonte"],rodape:["Feito com o kit "," · grátis no ",". Cada selo tem fonte: clique e confira você também."]},
+   en:{kicker:"Truth or narrative",nomes:["✅ Verified","🟡 Unproven theory","❌ Narrative","❔ Couldn’t verify"],
+     leg:["measured, tested or documented, with a source.","a serious hypothesis, not confirmed yet. It does not mean false.","told as fact, but it is a story, an exaggeration, or the source says otherwise.","no source found. Saying so is honest."],
+     origem:"Origin: ",em:" · checked on ",com:" · with web search",sem:" · without web search (from what the AI already knew)",
+     af:function(i,t){return "Claim "+i+" of "+t+"  "},porque:"Why: ",fonte:"Source: ",semfonte:"no source",repetir:"Replay the stamps",
+     tabela:"Table",cab:["#","Claim","Label","Source"],rodape:["Made with the "," kit · free at ",". Every label has a source: click and check it yourself."]},
+   es:{kicker:"Verdad o narrativa",nomes:["✅ Comprobado","🟡 Teoría sin pruebas","❌ Narrativa","❔ No se pudo verificar"],
+     leg:["medido, probado o documentado, con fuente.","hipótesis seria, aún no confirmada. No quiere decir falso.","contado como hecho, pero es una historia, una exageración o la fuente dice otra cosa.","no encontramos fuente. Decirlo es honesto."],
+     origem:"Origen: ",em:" · verificado el ",com:" · con búsqueda en internet",sem:" · sin búsqueda en internet (con lo que la IA ya sabía)",
+     af:function(i,t){return "Afirmación "+i+" de "+t+"  "},porque:"Por qué: ",fonte:"Fuente: ",semfonte:"sin fuente",repetir:"Repetir los sellos",
+     tabela:"Tabla",cab:["Nº","Afirmación","Sello","Fuente"],rodape:["Hecho con el kit "," · gratis en ",". Cada sello tiene fuente: haz clic y compruébalo tú también."]}};
+  var d=JSON.parse(document.getElementById('dados').textContent);
+  var L=TXT[d.idioma]||TXT.pt,K=["comprovado","teoria","narrativa","nao-conferido"],NOMES={};
+  K.forEach(function(k,i){NOMES[k]=L.nomes[i]});
+  document.documentElement.lang=d.idioma==='en'?'en':d.idioma==='es'?'es':'pt-BR';
+  var CORES={"comprovado":"var(--ok)","teoria":"var(--te)","narrativa":"var(--na)","nao-conferido":"var(--nc)"};
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function link(f){if(!f||!f.url)return el('span','mut',L.semfonte);var a=el('a',null,f.nome||f.url);a.href=f.url;a.target='_blank';a.rel='noopener';return a}
+  document.getElementById('assunto').textContent=d.assunto;
+  document.getElementById('origem').textContent=L.origem+d.origem+L.em+d.conferido_em+(d.busca_na_internet?L.com:L.sem);
+  document.getElementById('kicker').textContent=L.kicker;document.getElementById('repetir').textContent=L.repetir;
+  document.getElementById('t-tabela').textContent=L.tabela;
+  L.cab.forEach(function(c){document.getElementById('t-cab').appendChild(el('th',null,c))});
+  var lg=document.getElementById('legenda');
+  K.forEach(function(k,i){var x=el('div');x.appendChild(el('b','s-'+k,L.nomes[i]));x.appendChild(el('br'));x.appendChild(document.createTextNode(L.leg[i]));lg.appendChild(x)});
+  document.getElementById('frase').textContent=d.em_uma_frase;
+  var conta={"comprovado":0,"teoria":0,"narrativa":0,"nao-conferido":0},total=d.afirmacoes.length;
+  var cs=document.getElementById('cartoes'),tb=document.getElementById('tabela');
+  d.afirmacoes.forEach(function(a,i){
+    conta[a.selo]=(conta[a.selo]||0)+1;
+    var c=el('article','cartao k-'+a.selo);
+    c.appendChild(el('span','n',L.af(i+1,total)));
+    c.appendChild(el('span','selo',NOMES[a.selo]||a.selo));
+    c.appendChild(el('h3',null,a.texto));
+    var p=el('p');p.appendChild(el('b',null,L.porque));p.appendChild(document.createTextNode(a.porque));c.appendChild(p);
+    var f=el('p','mut');f.appendChild(el('b',null,L.fonte));f.appendChild(link(a.fonte));c.appendChild(f);
+    cs.appendChild(c);
+    var tr=el('tr');tr.appendChild(el('th',null,String(i+1)));tr.appendChild(el('td',null,a.texto));tr.appendChild(el('td',null,NOMES[a.selo]||a.selo));
+    var td=el('td');td.appendChild(link(a.fonte));tr.appendChild(td);tb.appendChild(tr);
+  });
+  var pl=document.getElementById('placar'),ba=document.getElementById('barra');
+  Object.keys(NOMES).forEach(function(k){
+    var b=el('div');var n=el('b','s-'+k,String(conta[k]));b.appendChild(n);b.appendChild(el('span',null,NOMES[k]));pl.appendChild(b);
+    var i=el('i');i.style.background=CORES[k];i.dataset.w=(total?conta[k]/total*100:0)+'%';ba.appendChild(i);
+  });
+  var rp=document.getElementById('rodape'),a1=el('a',null,'verdade-ou-narrativa'),a2=el('a',null,'inema.club');
+  a1.href='https://github.com/inematds/verdade-ou-narrativa';a2.href='https://inema.club';a1.target=a2.target='_blank';a1.rel=a2.rel='noopener';
+  rp.appendChild(document.createTextNode(L.rodape[0]));rp.appendChild(a1);rp.appendChild(document.createTextNode(L.rodape[1]));rp.appendChild(a2);rp.appendChild(document.createTextNode(L.rodape[2]));
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cards=[].slice.call(cs.children),barras=[].slice.call(ba.children),timers=[];
+  function mostra(){timers.forEach(clearTimeout);timers=[];
+    cards.forEach(function(c){c.classList.remove('on','carimbo')});barras.forEach(function(b){b.style.width='0'});
+    if(reduz){cards.forEach(function(c){c.classList.add('on','carimbo')});barras.forEach(function(b){b.style.width=b.dataset.w});return}
+    cards.forEach(function(c,i){timers.push(setTimeout(function(){c.classList.add('on')},i*450));timers.push(setTimeout(function(){c.classList.add('carimbo')},i*450+300))});
+    timers.push(setTimeout(function(){barras.forEach(function(b){b.style.width=b.dataset.w})},cards.length*450+200));
+  }
+  document.getElementById('repetir').onclick=mostra;
+  mostra();
+})();
+</script>
+</body>
+</html>

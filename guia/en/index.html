@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdade ou Narrativa — you pick the topic, and the AI checks what’s true and cites its sources</title>
+<meta name="description" content="Got a video, post, or news story and want to know what’s true? Paste a prompt into your AI. You’ll get one card per claim, marked as proven, an unproven theory, or a narrative, with a source.">
+<meta property="og:title" content="Got a video? The AI checks each claim and gives it a label and a source.">
+<meta property="og:description" content="Use a ready-made prompt with any AI to sort claims into proven facts, unproven theories, and narratives, with sources. Or use Claude Code or Codex to turn the results into a visual page. Free at inema.club.">
+<meta property="og:image" content="https://inematds.github.io/verdade-ou-narrativa/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/verdade-ou-narrativa/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/verdade-ou-narrativa/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/verdade-ou-narrativa/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.cn{position:relative;height:150px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cn .rot{position:absolute;left:8px;right:8px;text-align:center;font:500 .8rem/1.3 Inter,sans-serif;color:var(--mut);opacity:0;transition:opacity .5s}
+.cn .rot.on{opacity:1}
+.cn .r-b{bottom:12px}
+.cn .fo{position:absolute;left:8px;right:8px;bottom:10px;text-align:center;font:600 .78rem Inter,sans-serif;color:var(--txt);opacity:0;transform:translateY(8px);transition:all .5s}
+.cn .fo.on{opacity:1;transform:none}
+.selo{margin:10px 0 0;font:800 .95rem Sora,sans-serif;opacity:0;transform:scale(1.6) rotate(-6deg);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.selo.on{opacity:1;transform:rotate(-2deg)}
+.selo.ok{color:#16a34a}.selo.x{color:#dc2626}.selo.te{color:#ca8a04}.selo.nc{color:#64748b}
+.sel{display:inline-block;font:800 .76rem Sora,sans-serif;border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:1px}
+.sel.ok{background:rgba(34,197,94,.15);color:#16a34a}.sel.x{background:rgba(239,68,68,.15);color:#dc2626}
+.sel.te{background:rgba(234,179,8,.16);color:#ca8a04}.sel.nc{background:rgba(100,116,139,.18);color:#64748b}
+/* A: comprovado */
+.cA .af{position:absolute;left:12px;right:12px;top:12px;text-align:center;font:700 .85rem Sora,sans-serif}
+.cA .med{position:absolute;left:12%;right:12%;top:52px;height:14px;border-radius:999px;background:var(--line)}
+.cA .med i{display:block;height:100%;width:0;border-radius:999px;background:#16a34a;transition:width 1.2s}
+.cA .med.on i{width:82%}
+.cA .med small{position:absolute;left:0;right:0;top:20px;text-align:center;font:600 .75rem Inter,sans-serif;color:var(--mut)}
+/* B: teoria */
+.cB .mg{position:absolute;bottom:0;width:22%;height:38px;background:rgba(100,116,139,.35)}
+.cB .m1{left:0;border-radius:0 8px 0 0}.cB .m2{right:0;border-radius:8px 0 0 0}
+.cB svg{position:absolute;inset:0;width:100%;height:100%}
+.cB path{fill:none;stroke:#ca8a04;stroke-width:3;stroke-dasharray:8 7;stroke-linecap:round;opacity:0;transition:opacity .8s}
+.cB path.on{opacity:1}
+.cB .r-b{bottom:auto;top:8px}
+.cB svg{top:14px}
+/* C: narrativa */
+.cC .bo{position:absolute;left:10px;max-width:80%;padding:4px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:600 .74rem Inter,sans-serif;opacity:0;transform:scale(.8);transform-origin:left center;transition:all .45s}
+.cC .bo.on{opacity:1;transform:none}
+.cC .b1{top:8px}.cC .b2{top:38px;left:40px;font-size:.84rem}.cC .b3{top:70px;left:70px;font-size:1rem;color:#dc2626;border-color:#dc2626}
+.cC .fo{color:#16a34a}
+/* D: nao conferido */
+.cD .vagas{position:absolute;left:0;right:0;top:22px;display:flex;justify-content:center;gap:16px}
+.cD .vagas i{display:block;width:56px;height:70px;border:2px dashed var(--line);border-radius:8px}
+.cD .lupa{position:absolute;top:36px;left:18%;font-size:1.7rem;opacity:1;transition:left 1.4s}
+.cD .lupa.on{left:72%}
+.scan .cD .lupa{opacity:1}
+@media (prefers-reduced-motion:reduce){.cD .lupa{transition:none}}
+@media (max-width:560px){
+ #jeitos .tabela-wrap{overflow:visible;background:none}
+ #jeitos .tabela-wrap::before,#jeitos .tabela-wrap::after{display:none}
+ #jeitos .tabela,#jeitos .tabela tbody,#jeitos .tabela tr,#jeitos .tabela td,#jeitos .tabela th{display:block;width:auto;min-width:0}
+ #jeitos .tabela{min-width:0!important}
+ #jeitos .tabela thead{display:none}
+ #jeitos .tabela tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+ #jeitos .tabela th,#jeitos .tabela td{border:0;padding:2px 0}
+ #jeitos .tabela td:nth-child(2){font-weight:700}
+ #jeitos .tabela td:nth-child(3),#jeitos .tabela td:nth-child(4){color:var(--mut)}
+}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🔎 Verdade ou Narrativa</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">The 4 labels</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Verdade ou Narrativa</span> <span class="esp">Truth or Narrative: the kit that checks what you receive</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">You got a video.</span> <span class="l">The AI checks each claim.</span> <span class="l">See labels and sources.</span></span>
+</h1>
+<p class="lead">Videos, posts, and news stories can sound just as sure of themselves whether they’re true or false. With Verdade ou Narrativa, you paste a prompt into your AI chat and change only the topic. You get one card per claim with a source and a label: verified, unproven theory, narrative, or couldn’t verify.</p>
+</div>
+<figure class="f2"><img alt="Verdade ou Narrativa banner: you pick the topic, and the AI shows what it can verify and cites its sources" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#jeitos">See the 4 labels</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Free in chat. Works in ChatGPT, Claude, or Gemini without installing anything.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Want a visual page? Use the same prompt in Claude Code or Codex (paid plans).</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Tested 4 times: 43 cards, each with a label, a reason, and a source.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Phone on a table with three cards emerging from the screen: one with a green check mark, one with a yellow circle, and one with a red X. A magnifying glass sits beside the phone." height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want to know what’s true in what someone sent you without spending all afternoon looking it up.</strong> Verdade ou Narrativa is a free kit. Its ready-to-use prompt asks the AI to break the topic into claims and give each one a label with a source. Choose how you want to see the results:</p>
+<ul class="tres-j">
+<li><b>just the answer:</b> paste the prompt into any AI chat and get the cards right there.</li>
+<li><b>visual page:</b> paste the same prompt into Claude Code or Codex and get a page with cards, a scorecard, and a table.</li>
+</ul>
+<p class="mut">You don’t need research or coding skills. The only difference is where you paste the prompt.</p>
+<h2 style="margin-top:44px">What is a narrative?</h2>
+<p class="sub">Here, a narrative is something presented as fact that isn’t a fact. It could be a story, an opinion, an exaggeration, or a claim the source contradicts. People don’t always mean to mislead. Often, it’s a convincing explanation that’s been passed from person to person.</p>
+<p class="analogia"><b>Like in everyday life:</b> think of the game of telephone. The original message might be true. By the time it reaches the tenth person, it has details nobody saw.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>It’s for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="A phone on the kitchen table with several forwarded messages spilling out of the screen, next to a cup of coffee" class="quem-img" height="507" loading="lazy" src="../assets/quem-grupo.jpg" width="760"/>
+<h3>Something lands in your family group chat</h3>
+<p>A news story, a voice message, or a "share this before they take it down." You want to reply with a source and keep things friendly.</p>
+<p class="usa">Use the prompt and the cards with sources</p></article>
+<article class="pub"><img alt="A phone on a small tripod showing a video with a play button and likes, with a ring light in the background" class="quem-img" height="507" loading="lazy" src="../assets/quem-video.jpg" width="760"/>
+<h3>You saw a video that went viral</h3>
+<p>It makes confident claims about science, health, or money. You want to know what was measured and what’s just a story.</p>
+<p class="usa">Use the 4 labels and the scorecard</p></article>
+<article class="pub"><img alt="A desk with an open notebook, a pen, a magnifying glass, and a phone showing a conversation" class="quem-img" height="507" loading="lazy" src="../assets/quem-resposta.jpg" width="760"/>
+<h3>You’re about to share it or teach it</h3>
+<p>Before you send it to your class, clients, or followers, you want to check the facts and save the evidence.</p>
+<p class="usa">Use the visual page with the table and links</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Banner with six cards: proven, backed by measurements and a source; unproven theory; narrative, a story told as fact; could not verify; one card per claim; use any AI chat or the visual page" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From topic to label in 4 steps</h2>
+<p class="sub">It takes 1 to 5 minutes, depending on the AI and how much material you give it.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You paste the prompt and change the topic</h3></header>
+<div class="quem"><span class="tag">You</span><p>Copy the prompt from this page and paste it into the AI chat. On the "Topic" line, enter the topic, link, or text you received.</p></div>
+<p class="porque"><span>Why</span> The prompt sets the rules. Without them, the AI sounds just as sure as the video does.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The AI breaks the topic into claims</h3></header>
+<div class="quem"><span class="tag prog">The AI</span><p>It lists up to 12 claims and puts each one in a single sentence in its own words.</p></div>
+<p class="porque"><span>Why</span> Facts and stories can get mixed together. Breaking the topic into claims lets you check each one.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The AI gives a label and shows the source</h3></header>
+<div class="quem"><span class="tag prog">The AI</span><p>Each claim gets one of 4 labels, a one-sentence explanation, and a link to the source. If there's no source, the label is "could not verify."</p></div>
+<p class="porque"><span>Why</span> A label without a source is just another opinion. The source gives you something to check.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>You open the source and check for yourself</h3></header>
+<div class="quem"><span class="tag">You</span><p>Read the results and open one or two sources. Start with the ones behind the labels that surprised you most.</p></div>
+<p class="porque"><span>Why</span> The AI can make mistakes, too. With the link, you can check for yourself in a minute.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 4 labels</p>
+<h2>The 4 labels, one by one</h2>
+<p class="sub">Every claim gets one of these labels. The animation shows what the AI looks for before assigning a label. The examples come from the 10 dimensions case study (the <a href="https://inematds.github.io/dez-dimensoes/guia/en/" target="_blank" rel="noopener">Dez Dimensões guide</a>, with one animation per dimension) and from the kit’s tests.</p>
+<div class="jeitos-l">
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Verified: someone measured it</span><button data-btn="" type="button">Pause</button></div>
+<div class="cn cA"><span class="af" data-at="1">"The GPS clock runs fast"</span><div class="med" data-at="2"><i></i><small>measured: +38 µs per day</small></div><span class="fo" data-at="3">📄 source: a university that shows the math</span></div>
+<p class="selo ok" data-at="4">✅ Verified</p>
+</div>
+<div class="jl-txt">
+<p class="num">Label 1</p>
+<h3>✅ Verified</h3>
+<p class="bom"><span class="sel ok">Measured or documented</span> Someone measured, tested, or recorded it. You can check the source.</p>
+<p><b>When the AI uses it:</b> a measurement, experiment, official data, or document from a reliable source backs up the claim.</p>
+<p><b>In the example:</b> "Time passes at different rates." A GPS satellite’s clock gains about 38 microseconds (millionths of a second) per day. The system corrects for that.</p>
+<p class="analogia">Like in everyday life: the scale at the pharmacy. Anyone can step on it and check the reading.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Unproven theory: a bridge on paper</span><button data-btn="" type="button">Pause</button></div>
+<div class="cn cB"><i class="mg m1"></i><i class="mg m2"></i><svg viewBox="0 0 300 150" aria-hidden="true"><path data-at="1" d="M40 90 Q150 20 260 90"/><path data-at="2" class="pil" d="M95 62 V118 M150 46 V118 M205 62 V118"/></svg><span class="rot r-b" data-at="3">engineers drew up the plans, but no one has crossed yet</span></div>
+<p class="selo te" data-at="4">🟡 Unproven theory</p>
+</div>
+<div class="jl-txt">
+<p class="num">Label 2</p>
+<h3>🟡 Unproven theory</h3>
+<p class="bom"><span class="sel te">Serious hypothesis</span> Experts are studying it, but no one has confirmed it yet.</p>
+<p><b>When the AI uses it:</b> experts discuss the idea in papers and books, but no test has confirmed it.</p>
+<p><b>In the example:</b> string theory and its 10 dimensions. Physicists work on the theory. So far, experiments have yet to find the extra dimensions.</p>
+<p><b>Keep in mind:</b> "Unproven" means "we don’t know yet." The idea could still turn out to be true.</p>
+<p class="analogia">Like in everyday life: a bridge that exists only on paper. The engineers did the math, but no one has crossed it yet.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Narrative: the story gets bigger</span><button data-btn="" type="button">Pause</button></div>
+<div class="cn cC"><span class="bo b1" data-at="1">time passes a little more slowly</span><span class="bo b2" data-at="2">one minute here…</span><span class="bo b3" data-at="3">…years back home!</span><span class="fo" data-at="4">📄 the source says millionths of a second</span></div>
+<p class="selo x" data-at="5">❌ Narrative</p>
+</div>
+<div class="jl-txt">
+<p class="num">Label 3</p>
+<h3>❌ Narrative</h3>
+<p class="bom"><span class="sel x">Presented as fact</span> It’s a story, an opinion, or an exaggeration. Sometimes the source says something else.</p>
+<p><b>When the AI uses it:</b> the claim sounds like a fact, but the source contradicts it or no reliable source backs it up.</p>
+<p><b>In the example:</b> "One minute here, years back home." Time really does pass more slowly at high speeds. On Earth, the difference is measured in millionths of a second. The story blows that difference out of proportion.</p>
+<p class="analogia">Like in everyday life: a fishing story. The fish gets bigger every time the story is told.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Couldn’t verify: the search came up empty</span><button data-btn="" type="button">Pause</button></div>
+<div class="cn cD"><div class="vagas"><i></i><i></i><i></i></div><span class="lupa" data-at="1">🔍</span><span class="rot r-b" data-at="3">sources found: 0</span><i data-at="2"></i></div>
+<p class="selo nc" data-at="4">❔ Couldn’t verify</p>
+</div>
+<div class="jl-txt">
+<p class="num">Label 4</p>
+<h3>❔ Couldn’t verify</h3>
+<p class="bom"><span class="sel nc">No source</span> The AI looked for a source and came up empty. It says so.</p>
+<p><b>When the AI uses it:</b> it found no reliable source, the topic is too recent, or it can’t search the web.</p>
+<p><b>In the example:</b> only one website ran a story yesterday. The AI should say what it searched for and where it looked.</p>
+<p class="analogia">Like in everyday life: a doctor says, "I need to run a test before I can answer." That’s more helpful than a guess.</p>
+</div>
+</article>
+</div>
+
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th>Label</th><th>What it means</th><th>What to include</th><th>Example</th></tr></thead>
+<tbody>
+<tr><th>✅ Verified</th><td>measured, tested, or documented</td><td>a link to the source</td><td>the GPS clock gains 38 µs per day</td></tr>
+<tr><th>🟡 Unproven theory</th><td>a serious hypothesis that still needs confirmation</td><td>a source that identifies it as a hypothesis</td><td>the 10 dimensions of string theory</td></tr>
+<tr><th>❌ Narrative</th><td>presented as fact without reliable evidence</td><td>a source with the correct information, or "no reliable source says this"</td><td>"one minute here, years back home"</td></tr>
+<tr><th>❔ Couldn’t verify</th><td>no reliable source found</td><td>what the AI searched for</td><td>a news story from yesterday that ran on only one website</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Important questions</p>
+<h2>What you need to know before you trust a label</h2>
+<p class="sub">Three questions you might have the first time you use the kit.</p>
+
+<div class="questao">
+<h3 class="q-tit"><span>1</span> Can the AI get the label wrong?</h3>
+<p class="sub">Yes. The kit asks the AI to show you its source so you can check it yourself.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The risk</h3>
+<ul class="lista">
+<li><div><strong>The AI sounds sure</strong><span>even when it doesn’t know.</span></div></li>
+<li><div><strong>Sometimes it cites a link that doesn’t exist</strong><span>or that leads to an unrelated page.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit does</h3>
+<ul class="lista sim">
+<li><div><strong>Tells the AI never to make up a source</strong><span>Without a source, it must use the label "couldn’t verify."</span></div></li>
+<li><div><strong>Adds a link to each label with a source</strong><span>You can open the link and check it yourself. In the test, 24 of 31 links opened automatically. The other 7 are on sites that block automated access, so you have to open them yourself.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> Your car’s GPS helps you get where you’re going, but you still check the street sign before you turn.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>2</span> Is an unproven theory the same as a lie?</h3>
+<p class="sub">No. This label is the easiest to misunderstand, so it has its own color.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The risk</h3>
+<ul class="lista">
+<li><div><strong>You might read 🟡 as "false"</strong><span>and dismiss a serious idea.</span></div></li>
+<li><div><strong>Or you might read 🟡 as "true"</strong><span>just because a scientist said it.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit does</h3>
+<ul class="lista sim">
+<li><div><strong>Distinguishes three things</strong><span>what was measured, what’s a hypothesis, and what’s a story.</span></div></li>
+<li><div><strong>Tells the AI to spell it out</strong><span>"Unproven" doesn’t mean "false."</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> Think of a weather forecast for a month from now. It can be based on sound science, but you still have to wait and see.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>3</span> What if it’s a video or a news story from today?</h3>
+<p class="sub">The kit can help. Keep two things in mind.</p>
+<div class="duas">
+<div class="bloco">
+<h3>The risk</h3>
+<ul class="lista">
+<li><div><strong>Many AI tools can’t watch videos</strong><span>and some can’t open links.</span></div></li>
+<li><div><strong>Without web search, the AI may miss recent events</strong><span>Its built-in knowledge only goes up to a certain date.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit does</h3>
+<ul class="lista sim">
+<li><div><strong>Lets you describe what you remember</strong><span>In the "Topic" line, write what the video says or paste its captions.</span></div></li>
+<li><div><strong>Tells the AI to flag its limits</strong><span>If it can’t search the web, it says so up front. It marks anything too recent to check with ❔.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Like in everyday life:</b> Think of telling your doctor how you felt. Your doctor can assess your symptoms based on what you describe.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you start</p>
+<h2>What you need and what the kit doesn’t promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>What you need</h3>
+<ul class="lista sim">
+<li><div><strong>An AI chatbot.</strong><span>ChatGPT, Claude, or Gemini. The free version works. Turn on web search for better sources.</span></div></li>
+<li><div><strong>Your topic.</strong><span>Share a link, paste the text, or say what you remember from the video.</span></div></li>
+<li><div><strong>A minute to open the source links.</strong><span>You’ll need to do this part yourself.</span></div></li>
+<li><div><strong>For the visual page only:</strong><span>Claude Code or Codex installed on your computer. They use a paid plan from Anthropic or OpenAI.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the kit doesn’t promise</h3>
+<ul class="lista">
+<li><div><strong>A definitive answer on everything.</strong><span>The kit shows what the sources say today.</span></div></li>
+<li><div><strong>That the AI will always get it right.</strong><span>That’s why each label links to a source.</span></div></li>
+<li><div><strong>To watch the video for you.</strong><span>If the AI can’t open the link, tell it what the video says.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>Choose a format and paste the prompt</h2>
+<ol class="tres">
+<li><p>Open an AI chat app like ChatGPT, Claude, or Gemini. For the visual page, open Claude Code or Codex.</p></li>
+<li><p>Paste the prompt and replace the text on the "Topic" line with what you received.</p></li>
+<li><p>Read the scorecard and open one or two sources.</p></li>
+</ol>
+<div class="duas">
+<div class="bloco">
+<h3>💬 I just want the answer</h3>
+<ul class="lista sim">
+<li><div><strong>Where to paste it:</strong><span> in any AI chat app on your phone or computer.</span></div></li>
+<li><div><strong>What you get:</strong><span> cards right in the chat. Each card shows a label, a reason, and a source. The scorecard is at the end.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>🖥️ I want the visual page</h3>
+<ul class="lista sim">
+<li><div><strong>Where to paste it:</strong><span> in Claude Code or Codex. These AI assistants can work with files on your computer.</span></div></li>
+<li><div><strong>What you need:</strong><span> Claude Code or Codex installed and a paid plan from Anthropic (Claude) or OpenAI (ChatGPT). If you don’t have that setup, use the chat format to get the same results in cards.</span></div></li>
+<li><div><strong>What you get:</strong><span> a page where each card gets stamped with its label. The page also has a scorecard and a table. The kit checks the page before you get it. <a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">See an example</a> (in Portuguese).</span></div></li>
+</ul>
+</div>
+</div>
+<div class="pedido">
+<div class="pedido-barra">
+<p>The same prompt works for both formats. After pasting it, replace the text in brackets with your topic. For example, <b>Topic: drinking 8 glasses of water a day</b>.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">I want to check a topic using the "truth or narrative" method.
+Topic: [ENTER THE TOPIC, LINK, OR TEXT YOU RECEIVED HERE]
+
+Rules (the full method is at https://github.com/inematds/verdade-ou-narrativa/blob/main/metodo.en.md; if you can’t open it, follow these rules):
+1. List up to 12 main claims about the topic. Write each one in your own words.
+2. Give each claim a label: ✅ Verified (measured or documented), 🟡 Unproven theory (a credible hypothesis that hasn’t been confirmed), ❌ Narrative (presented as fact but is a story, an opinion, or an exaggeration, or the source contradicts it), or ❔ Couldn’t verify.
+3. Each label needs a source with a link. Never make up a source. If you don’t have a source, use ❔. "Unproven" means a claim hasn’t been confirmed. It could still be true.
+4. Show one card per claim. Include the label, the claim, one sentence under "Why:", and a link under "Source:".
+5. End with a scorecard that counts each label and one sentence saying what’s true and what’s narrative.
+6. Use web search if you have it. If you don’t, say so at the start of your answer.
+6b. Respond in English.
+If you can create files on my computer (Claude Code, Codex), download https://github.com/inematds/verdade-ou-narrativa, follow PAGINA.md, and give me the visual page too.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to see how it works?</h3><p class="mut">Open <a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">the worked example</a> (in Portuguese). It checks 11 claims from a video about 10 dimensions and gives each one a label.</p></div>
+<div class="bloco"><h3>Where can you download it?</h3><p class="mut">The chat format works without a download. For the visual page, the repository (the project’s public folder on GitHub) is at <a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">github.com/inematds/verdade-ou-narrativa</a>. The prompt already tells the AI to download it.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">The <a href="https://github.com/inematds/verdade-ou-narrativa/blob/main/README.en.md" target="_blank" rel="noopener">README</a> explains the page template, the checker, and the tests.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo verdade-ou-narrativa -->
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>Tested before publication</h2>
+<div class="numeros">
+<div class="numero"><b>43</b><span>cards across 4 tests. Three were chats (8 glasses of water, using 10% of your brain, and the Moon moving away from Earth). One was a visual page about the same 10% claim. Every card had a label, an explanation, and a source.</span></div>
+<div class="numero"><b>24 of 31</b><span>source links opened automatically. The other 7 are from sites like Mayo Clinic that block automated access. You have to open them manually.</span></div>
+<div class="numero"><b>~1 min</b><span>per chat response (50 to 59 seconds). The visual page took less than 2 minutes and passed the kit’s checker on the first try.</span></div>
+<div class="numero"><b>11</b><span>automated tests for the checker. It flags labels without sources, sources without links, and leftover template text.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Tested on December 16, 2026, with Claude using web search. Response times and sources may vary with another AI. The full responses are in the <a href="https://github.com/inematds/verdade-ou-narrativa/tree/main/exemplos" target="_blank" rel="noopener">examples</a> folder (in Portuguese).</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Common questions</h2>
+<div class="faq">
+<details><summary>Does it cost anything?</summary><p>The kit is free and open. Chat mode works with the free version of ChatGPT, Claude, or Gemini. The visual page requires Claude Code or Codex, which use a paid plan from Anthropic or OpenAI.</p></details>
+<details><summary>Which mode should I choose?</summary><p>Use chat mode for a quick answer. Use the visual page to share, teach, or save the evidence. It comes as a file you can open in your browser and send to others.</p></details>
+<details><summary>Why the limit of 12 claims?</summary><p>That gives the AI time to check each claim carefully and makes it easier for you to read everything. For a bigger topic, try again with just the part that matters most.</p></details>
+<details><summary>Does it work in other languages?</summary><p>Yes. The prompt is available in Portuguese, English, and Spanish, and the AI looks for sources in any language.</p></details>
+<details><summary>Can I use it with my class?</summary><p>Yes. The 4 labels are a good way to start a discussion about checking what you see online. What was measured? What’s a hypothesis? What’s a story?</p></details>
+<details><summary>What gets sent to the AI?</summary><p>Only what you paste into the prompt. The privacy policy of the AI you use applies. Don’t paste anyone’s personal information.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>What's the last thing you shared without checking it first?</h2>
+<p>The Verdade ou Narrativa kit is free to use online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="#jeitos">The 4 labels</a><a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">The 10 dimensions in action</a> (in Portuguese)<a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">The project on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Verdade ou Narrativa · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='verdade-ou-narrativa-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

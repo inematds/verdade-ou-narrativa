@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verdade ou Narrativa — Dale un tema a la IA y te dirá qué es verdad, con fuentes</title>
+<meta name="description" content="¿Recibiste un video, una publicación o una noticia y quieres saber qué es verdad? Pega una instrucción en tu IA y recibe una tarjeta por afirmación, con su fuente y un sello: comprobado, teoría sin pruebas o narrativa.">
+<meta property="og:title" content="Recibiste un video. La IA verifica cada afirmación y le asigna un sello y una fuente.">
+<meta property="og:description" content="Usa una instrucción lista para pegar en cualquier IA. Distingue entre lo comprobado, las teorías sin pruebas y las narrativas, con fuentes. También puedes crear una página visual con Claude Code o Codex. Gratis en inema.club.">
+<meta property="og:image" content="https://inematds.github.io/verdade-ou-narrativa/guia/assets/banner-es.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/verdade-ou-narrativa/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/verdade-ou-narrativa/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/verdade-ou-narrativa/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.cn{position:relative;height:150px;margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cn .rot{position:absolute;left:8px;right:8px;text-align:center;font:500 .8rem/1.3 Inter,sans-serif;color:var(--mut);opacity:0;transition:opacity .5s}
+.cn .rot.on{opacity:1}
+.cn .r-b{bottom:12px}
+.cn .fo{position:absolute;left:8px;right:8px;bottom:10px;text-align:center;font:600 .78rem Inter,sans-serif;color:var(--txt);opacity:0;transform:translateY(8px);transition:all .5s}
+.cn .fo.on{opacity:1;transform:none}
+.selo{margin:10px 0 0;font:800 .95rem Sora,sans-serif;opacity:0;transform:scale(1.6) rotate(-6deg);transition:opacity .3s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.selo.on{opacity:1;transform:rotate(-2deg)}
+.selo.ok{color:#16a34a}.selo.x{color:#dc2626}.selo.te{color:#ca8a04}.selo.nc{color:#64748b}
+.sel{display:inline-block;font:800 .76rem Sora,sans-serif;border-radius:999px;padding:2px 10px;margin-right:6px;vertical-align:1px}
+.sel.ok{background:rgba(34,197,94,.15);color:#16a34a}.sel.x{background:rgba(239,68,68,.15);color:#dc2626}
+.sel.te{background:rgba(234,179,8,.16);color:#ca8a04}.sel.nc{background:rgba(100,116,139,.18);color:#64748b}
+/* A: comprovado */
+.cA .af{position:absolute;left:12px;right:12px;top:12px;text-align:center;font:700 .85rem Sora,sans-serif}
+.cA .med{position:absolute;left:12%;right:12%;top:52px;height:14px;border-radius:999px;background:var(--line)}
+.cA .med i{display:block;height:100%;width:0;border-radius:999px;background:#16a34a;transition:width 1.2s}
+.cA .med.on i{width:82%}
+.cA .med small{position:absolute;left:0;right:0;top:20px;text-align:center;font:600 .75rem Inter,sans-serif;color:var(--mut)}
+/* B: teoria */
+.cB .mg{position:absolute;bottom:0;width:22%;height:38px;background:rgba(100,116,139,.35)}
+.cB .m1{left:0;border-radius:0 8px 0 0}.cB .m2{right:0;border-radius:8px 0 0 0}
+.cB svg{position:absolute;inset:0;width:100%;height:100%}
+.cB path{fill:none;stroke:#ca8a04;stroke-width:3;stroke-dasharray:8 7;stroke-linecap:round;opacity:0;transition:opacity .8s}
+.cB path.on{opacity:1}
+.cB .r-b{bottom:auto;top:8px}
+.cB svg{top:14px}
+/* C: narrativa */
+.cC .bo{position:absolute;left:10px;max-width:80%;padding:4px 10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font:600 .74rem Inter,sans-serif;opacity:0;transform:scale(.8);transform-origin:left center;transition:all .45s}
+.cC .bo.on{opacity:1;transform:none}
+.cC .b1{top:8px}.cC .b2{top:38px;left:40px;font-size:.84rem}.cC .b3{top:70px;left:70px;font-size:1rem;color:#dc2626;border-color:#dc2626}
+.cC .fo{color:#16a34a}
+/* D: nao conferido */
+.cD .vagas{position:absolute;left:0;right:0;top:22px;display:flex;justify-content:center;gap:16px}
+.cD .vagas i{display:block;width:56px;height:70px;border:2px dashed var(--line);border-radius:8px}
+.cD .lupa{position:absolute;top:36px;left:18%;font-size:1.7rem;opacity:1;transition:left 1.4s}
+.cD .lupa.on{left:72%}
+.scan .cD .lupa{opacity:1}
+@media (prefers-reduced-motion:reduce){.cD .lupa{transition:none}}
+@media (max-width:560px){
+ #jeitos .tabela-wrap{overflow:visible;background:none}
+ #jeitos .tabela-wrap::before,#jeitos .tabela-wrap::after{display:none}
+ #jeitos .tabela,#jeitos .tabela tbody,#jeitos .tabela tr,#jeitos .tabela td,#jeitos .tabela th{display:block;width:auto;min-width:0}
+ #jeitos .tabela{min-width:0!important}
+ #jeitos .tabela thead{display:none}
+ #jeitos .tabela tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+ #jeitos .tabela th,#jeitos .tabela td{border:0;padding:2px 0}
+ #jeitos .tabela td:nth-child(2){font-weight:700}
+ #jeitos .tabela td:nth-child(3),#jeitos .tabela td:nth-child(4){color:var(--mut)}
+}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🔎 Verdade ou Narrativa</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Secciones"><a href="#jeitos">Los 4 sellos</a><a href="#importantes">Preguntas</a><a href="#comecar">En la práctica</a><a href="#prova">Medido</a></nav>
+  <span class="lang" aria-label="Idioma"><a href="../">PT</a><a href="../en/">EN</a><a class="on" aria-current="true" href="./">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Verdade ou Narrativa</span> <span class="esp">Verdad o Narrativa: el kit que verifica lo que recibiste</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Recibiste un video.</span> <span class="l">La IA revisa cada frase.</span> <span class="l">Con sello y fuente.</span></span>
+</h1>
+<p class="lead">Los videos, las publicaciones y las noticias suenan igual de convincentes, sean ciertos o no. Con Verdade ou Narrativa, pegas una instrucción en tu IA, cambias solo el tema y recibes una tarjeta por afirmación. Cada tarjeta trae su fuente y uno de estos sellos: comprobado, teoría sin pruebas, narrativa o sin verificar.</p>
+</div>
+<figure class="f2"><img alt="Banner de Verdade ou Narrativa: eliges el tema y la IA te dice qué es cierto y cita la fuente" height="788" src="../assets/banner-es.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar la instrucción y empezar</a>
+<a class="btn ghost" href="#jeitos">Ver los 4 sellos</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Gratis en el chat. Funciona en ChatGPT, Claude o Gemini, sin instalar nada.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>¿Quieres una página visual? Usa la misma instrucción en Claude Code o Codex (planes de pago).</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Se hicieron 4 pruebas y se obtuvieron 43 tarjetas, todas con sello, motivo y fuente.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Celular sobre la mesa con tres tarjetas que salen de la pantalla: una con una marca verde, otra con un círculo amarillo y otra con una X roja. Al lado hay una lupa." height="733" src="../assets/hero.jpg" width="1100"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">En una frase</p>
+<p class="frase"><strong>Quieres saber qué hay de cierto en lo que recibiste sin pasar toda la tarde investigando.</strong> Verdade ou Narrativa es un kit gratuito con una instrucción lista para usar. Tu IA divide el tema en afirmaciones y le asigna a cada una un sello junto con su fuente. Elige cómo quieres ver el resultado:</p>
+<ul class="tres-j">
+<li><b>solo la respuesta:</b> pega la instrucción en cualquier chat con IA y recibe las tarjetas ahí mismo;</li>
+<li><b>la página visual:</b> pega la misma instrucción en Claude Code o en Codex y recibe una página con tarjetas, un marcador y una tabla.</li>
+</ul>
+<p class="mut">No necesitas saber investigar ni programar. La única diferencia entre las dos opciones es dónde pegas la instrucción.</p>
+<h2 style="margin-top:44px">Qué es una narrativa</h2>
+<p class="sub">Aquí, una narrativa es algo que se presenta como un hecho sin serlo. Puede ser una historia, una opinión, una exageración o algo que la fuente desmiente. No siempre hay intención de mentir. Muchas veces es una explicación que suena bien y se va pasando de persona en persona.</p>
+<p class="analogia"><b>Como en el día a día:</b> el teléfono descompuesto. La primera frase puede ser cierta. Para cuando llega a la décima persona, ya tiene detalles que nadie vio.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quién</p>
+<h2>Es para ti si…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Celular sobre la mesa de la cocina con varios mensajes reenviados que salen de la pantalla, junto a una taza de café" class="quem-img" height="507" loading="lazy" src="../assets/quem-grupo.jpg" width="760"/>
+<h3>Te llegó algo al chat familiar</h3>
+<p>Una noticia, un audio, un «compartan antes de que lo borren». Quieres responder sin pelear y con la fuente a mano.</p>
+<p class="usa">Usa la instrucción y las tarjetas con la fuente</p></article>
+<article class="pub"><img alt="Celular en un trípode pequeño que muestra un video con un botón de reproducción y varios Me gusta, con un aro de luz al fondo" class="quem-img" height="507" loading="lazy" src="../assets/quem-video.jpg" width="760"/>
+<h3>Viste un video que se hizo viral</h3>
+<p>Habla de ciencia, salud o dinero como si todo fuera seguro. Quieres saber qué se midió y qué es solo un relato.</p>
+<p class="usa">Usa los 4 sellos y el marcador</p></article>
+<article class="pub"><img alt="Mesa con un cuaderno abierto, un bolígrafo, una lupa y un celular con un chat abierto" class="quem-img" height="507" loading="lazy" src="../assets/quem-resposta.jpg" width="760"/>
+<h3>Vas a compartirlo o enseñarlo</h3>
+<p>Antes de enviarlo a tu grupo, a tus clientes o a tus seguidores, quieres verificarlo y guardar la evidencia.</p>
+<p class="usa">Usa la página visual con la tabla y los enlaces</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="Banner con seis tarjetas: comprobado, con mediciones y fuente; teoría sin pruebas; narrativa, una historia contada como si fuera un hecho; no se pudo verificar; una tarjeta por afirmación; cualquier chat de IA o página visual" height="788" loading="lazy" src="../assets/banner-grade-es.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Cómo funciona</p>
+<h2>Del tema al sello en 4 pasos</h2>
+<p class="sub">Toma de 1 a 5 minutos, según la IA y lo extenso que sea el tema.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Pega la instrucción y cambia el tema</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Copia la instrucción de esta página y pégala en el chat de IA. En la línea "Tema", escribe lo que recibiste: el tema, el enlace o el texto.</p></div>
+<p class="porque"><span>Por qué</span> La instrucción incluye las reglas. Sin ellas, la IA responde con el mismo tono de certeza del video.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>La IA separa las afirmaciones</h3></header>
+<div class="quem"><span class="tag prog">La IA</span><p>Enumera hasta 12 afirmaciones sobre el tema. Escribe cada una en una frase con sus propias palabras, sin copiar el original.</p></div>
+<p class="porque"><span>Por qué</span> En un mismo tema se pueden mezclar hechos e historias. Al separarlos, puedes verificar cada afirmación.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>La IA asigna un sello y muestra la fuente</h3></header>
+<div class="quem"><span class="tag prog">La IA</span><p>Cada afirmación recibe uno de los 4 sellos, una explicación en una frase y un enlace a la fuente. Si no hay fuente, el sello dice "no se pudo verificar".</p></div>
+<p class="porque"><span>Por qué</span> Un sello sin fuente es solo una opinión más. La fuente te permite verificar la afirmación.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Abre el enlace y verifica la afirmación</h3></header>
+<div class="quem"><span class="tag">Tú</span><p>Lee el resumen de resultados y abre una o dos fuentes, sobre todo las de los sellos que más te sorprendieron.</p></div>
+<p class="porque"><span>Por qué</span> La IA también se equivoca. Con el enlace, puedes verificarlo por tu cuenta en un minuto.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Los 4 sellos</p>
+<h2>Los 4 sellos, uno por uno</h2>
+<p class="sub">Cada afirmación recibe uno de estos sellos. La animación muestra qué busca la IA antes de asignarlo. Los ejemplos salen del caso resuelto de las 10 dimensiones (la <a href="https://inematds.github.io/dez-dimensoes/guia/es/" target="_blank" rel="noopener">guía Dez Dimensões</a>, con una animación por dimensión) y de las pruebas del kit.</p>
+<div class="jeitos-l">
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Comprobado: alguien lo midió</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cn cA"><span class="af" data-at="1">"El reloj del GPS se adelanta"</span><div class="med" data-at="2"><i></i><small>medido: +38 µs por día</small></div><span class="fo" data-at="3">📄 fuente: una universidad que muestra el cálculo</span></div>
+<p class="selo ok" data-at="4">✅ Comprobado</p>
+</div>
+<div class="jl-txt">
+<p class="num">Sello 1</p>
+<h3>✅ Comprobado</h3>
+<p class="bom"><span class="sel ok">Medido o documentado</span> Alguien lo midió, lo puso a prueba o lo documentó. Puedes consultar la fuente.</p>
+<p><b>Cuándo lo usa la IA:</b> hay una medición, un experimento, un dato oficial o un documento de una fuente confiable que respalda la afirmación.</p>
+<p><b>En el ejemplo:</b> "el tiempo pasa a ritmos distintos". El reloj de un satélite del GPS se adelanta unos 38 microsegundos (millonésimas de segundo) por día. El sistema corrige esa diferencia.</p>
+<p class="analogia">Como en el día a día: la báscula de la farmacia. Cualquiera puede subirse y ver cuánto pesa.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>Teoría sin pruebas: el puente en el plano</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cn cB"><i class="mg m1"></i><i class="mg m2"></i><svg viewBox="0 0 300 150" aria-hidden="true"><path data-at="1" d="M40 90 Q150 20 260 90"/><path data-at="2" class="pil" d="M95 62 V118 M150 46 V118 M205 62 V118"/></svg><span class="rot r-b" data-at="3">un proyecto serio que nadie ha cruzado todavía</span></div>
+<p class="selo te" data-at="4">🟡 Teoría sin pruebas</p>
+</div>
+<div class="jl-txt">
+<p class="num">Sello 2</p>
+<h3>🟡 Teoría sin pruebas</h3>
+<p class="bom"><span class="sel te">Hipótesis seria</span> Hay especialistas que la estudian. Todavía nadie la ha confirmado.</p>
+<p><b>Cuándo lo usa la IA:</b> la idea aparece en artículos y libros de especialistas. Hasta ahora, ninguna prueba la ha confirmado.</p>
+<p><b>En el ejemplo:</b> la teoría de cuerdas y sus 10 dimensiones. Hay físicos que estudian esta teoría. Hasta ahora, ningún experimento ha encontrado las dimensiones adicionales.</p>
+<p><b>Atención:</b> la falta de pruebas deja abierta la pregunta de si es verdad. Por ahora, la respuesta es "todavía no sabemos".</p>
+<p class="analogia">Como en el día a día: un puente que solo existe en el plano. Los ingenieros hicieron los cálculos y todavía nadie ha cruzado el puente.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="5"><div class="ctl"><span>Narrativa: la historia se exagera</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cn cC"><span class="bo b1" data-at="1">el tiempo pasa un poco más despacio</span><span class="bo b2" data-at="2">un minuto aquí…</span><span class="bo b3" data-at="3">…¡años en casa!</span><span class="fo" data-at="4">📄 la fuente habla de millonésimas de segundo</span></div>
+<p class="selo x" data-at="5">❌ Narrativa</p>
+</div>
+<div class="jl-txt">
+<p class="num">Sello 3</p>
+<h3>❌ Narrativa</h3>
+<p class="bom"><span class="sel x">Presentado como un hecho</span> Puede ser una historia, una opinión o una exageración. También puede que la fuente diga otra cosa.</p>
+<p><b>Cuándo lo usa la IA:</b> la afirmación suena como un hecho, pero la fuente la contradice o ninguna fuente confiable la respalda.</p>
+<p><b>En el ejemplo:</b> "un minuto aquí, años en casa". A gran velocidad, el tiempo sí pasa más despacio. En la Tierra, la diferencia es de millonésimas de segundo. Lo de los años es una exageración.</p>
+<p class="analogia">Como en el día a día: la historia del pescador. Cada vez que la cuenta, el pez se hace más grande.</p>
+</div>
+</article>
+
+<article class="jeito-l">
+<div class="scan" data-cena="4"><div class="ctl"><span>No se pudo verificar: búsqueda sin resultados</span><button data-btn="" type="button">Pausar</button></div>
+<div class="cn cD"><div class="vagas"><i></i><i></i><i></i></div><span class="lupa" data-at="1">🔍</span><span class="rot r-b" data-at="3">fuentes encontradas: 0</span><i data-at="2"></i></div>
+<p class="selo nc" data-at="4">❔ No se pudo verificar</p>
+</div>
+<div class="jl-txt">
+<p class="num">Sello 4</p>
+<h3>❔ No se pudo verificar</h3>
+<p class="bom"><span class="sel nc">Sin fuente</span> La IA buscó y no encontró una fuente. Es honesto decirlo.</p>
+<p><b>Cuándo lo usa la IA:</b> no encontró una fuente confiable, el tema es demasiado reciente o no puede buscar en internet.</p>
+<p><b>En el ejemplo:</b> una noticia de ayer que solo publicó un sitio. La IA debe decir qué buscó y dónde.</p>
+<p class="analogia">Como en el día a día: el médico que dice "necesito un examen antes de responder". Eso vale más que una suposición.</p>
+</div>
+</article>
+</div>
+
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th>Sello</th><th>Qué significa</th><th>Qué hace falta</th><th>Ejemplo</th></tr></thead>
+<tbody>
+<tr><th>✅ Comprobado</th><td>medido, puesto a prueba o documentado</td><td>fuente con enlace</td><td>el reloj del GPS se adelanta 38 µs por día</td></tr>
+<tr><th>🟡 Teoría sin pruebas</th><td>hipótesis seria, todavía sin confirmar</td><td>fuente que indique que es una hipótesis</td><td>las 10 dimensiones de la teoría de cuerdas</td></tr>
+<tr><th>❌ Narrativa</th><td>historia, opinión o exageración presentada como un hecho</td><td>fuente que aclare lo que pasó, o "ninguna fuente confiable respalda esto"</td><td>"un minuto aquí, años en casa"</td></tr>
+<tr><th>❔ No se pudo verificar</th><td>sin fuente confiable</td><td>decir qué se buscó</td><td>noticia de ayer que solo publicó un sitio</td></tr>
+</tbody>
+</table>
+</div>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Preguntas importantes</p>
+<h2>Lo que necesitas saber antes de confiar en el sello</h2>
+<p class="sub">Tres dudas que surgen la primera vez que usas el kit.</p>
+
+<div class="questao">
+<h3 class="q-tit"><span>1</span> ¿La IA puede equivocarse al asignar un sello?</h3>
+<p class="sub">Sí. Por eso el kit le pide a la IA que muestre la fuente para que puedas revisarla.</p>
+<div class="duas">
+<div class="bloco">
+<h3>El riesgo</h3>
+<ul class="lista">
+<li><div><strong>La IA responde con seguridad</strong><span>incluso cuando no sabe la respuesta.</span></div></li>
+<li><div><strong>A veces cita un enlace que no existe</strong><span>o que lleva a una página sobre otro tema.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué hace el kit</h3>
+<ul class="lista sim">
+<li><div><strong>Prohíbe inventar fuentes</strong><span>si no hay fuente, el sello debe decir «no se pudo verificar».</span></div></li>
+<li><div><strong>Incluye el enlace en cada sello</strong><span>así puedes abrirlo y revisar la fuente. En la prueba, 24 de 31 enlaces se abrieron automáticamente. Los otros 7 son de sitios que bloquean el acceso automático y hay que abrirlos a mano.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> el GPS del auto. Ayuda mucho y conviene mirar la señal antes de girar.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>2</span> ¿Una teoría sin pruebas es lo mismo que una mentira?</h3>
+<p class="sub">No. Es el sello que más se presta a confusión. Por eso tiene su propio color.</p>
+<div class="duas">
+<div class="bloco">
+<h3>El riesgo</h3>
+<ul class="lista">
+<li><div><strong>Interpretar 🟡 como «falso»</strong><span>y descartar una idea seria.</span></div></li>
+<li><div><strong>O interpretar 🟡 como «verdadero»</strong><span>solo porque lo dijo un científico.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué hace el kit</h3>
+<ul class="lista sim">
+<li><div><strong>Distingue tres cosas</strong><span>lo que se midió, lo que es una hipótesis y lo que es un relato.</span></div></li>
+<li><div><strong>Le pide a la IA que lo diga claramente</strong><span>«sin pruebas» no significa «falso».</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> el pronóstico del tiempo para dentro de un mes. Puede hacerse con un método riguroso. Para saber si se cumple, hay que esperar.</p>
+</div>
+
+<div class="questao">
+<h3 class="q-tit"><span>3</span> ¿Y si es un video o una noticia de hoy?</h3>
+<p class="sub">Funciona si tienes en cuenta dos cosas.</p>
+<div class="duas">
+<div class="bloco">
+<h3>El riesgo</h3>
+<ul class="lista">
+<li><div><strong>Muchas IA no pueden ver videos</strong><span>y algunas tampoco pueden abrir enlaces.</span></div></li>
+<li><div><strong>Una IA que no puede buscar en internet no sabe qué pasó ayer</strong><span>solo tiene información hasta cierta fecha.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Qué hace el kit</h3>
+<ul class="lista sim">
+<li><div><strong>Trabaja con lo que recuerdas</strong><span>en la línea «Tema», escribe lo que dice el video o pega sus subtítulos.</span></div></li>
+<li><div><strong>Le pide a la IA que te avise</strong><span>si no puede buscar en internet, lo dice al principio. Marca con ❔ lo que sea demasiado reciente.</span></div></li>
+</ul>
+</div>
+</div>
+<p class="analogia"><b>Como en el día a día:</b> contarle al médico qué sentiste. Puede evaluar tus síntomas a partir de lo que le cuentas.</p>
+</div>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de empezar</p>
+<h2>Lo que necesitas y lo que el kit no promete</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Necesitas</h3>
+<ul class="lista sim">
+<li><div><strong>Una IA con la que puedas conversar.</strong><span>ChatGPT, Claude o Gemini. La versión gratuita basta. Si activas la búsqueda en internet, encontrarás mejores fuentes.</span></div></li>
+<li><div><strong>El tema.</strong><span>El enlace, el texto o lo que recuerdes del video.</span></div></li>
+<li><div><strong>Un minuto para abrir las fuentes.</strong><span>Es la parte que nadie puede hacer por ti.</span></div></li>
+<li><div><strong>Solo para la página visual:</strong><span>Claude Code o Codex instalado en tu computadora. Necesitas un plan de pago de Anthropic u OpenAI.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>El kit no promete</h3>
+<ul class="lista">
+<li><div><strong>La verdad definitiva sobre todo.</strong><span>Te muestra lo que dicen las fuentes hoy.</span></div></li>
+<li><div><strong>Que la IA nunca se equivoque.</strong><span>Por eso cada sello incluye un enlace.</span></div></li>
+<li><div><strong>Ver el video por ti.</strong><span>Si la IA no puede abrir el enlace, cuéntale qué dice el video.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">En la práctica</p>
+<h2>Elige el formato y pega la instrucción</h2>
+<ol class="tres">
+<li><p>Abre un chat con IA (ChatGPT, Claude, Gemini). Si quieres la página visual, abre Claude Code o Codex.</p></li>
+<li><p>Pega la instrucción y reemplaza lo que aparece en la línea «Tema» por lo que recibiste.</p></li>
+<li><p>Lee el resumen y abre una o dos fuentes.</p></li>
+</ol>
+<div class="duas">
+<div class="bloco">
+<h3>💬 Solo quiero la respuesta</h3>
+<ul class="lista sim">
+<li><div><strong>Dónde pegar:</strong><span>en cualquier chat con IA, desde el celular o la computadora.</span></div></li>
+<li><div><strong>Qué recibes:</strong><span>tarjetas en el mismo chat, con sello, explicación y fuente, y un resumen al final.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>🖥️ Quiero la página visual</h3>
+<ul class="lista sim">
+<li><div><strong>Dónde pegar:</strong><span>en Claude Code o Codex, asistentes de IA que trabajan con archivos en tu computadora.</span></div></li>
+<li><div><strong>Qué necesitas:</strong><span>tener uno de los dos instalado y contar con un plan de pago de Anthropic (Claude) o de OpenAI (ChatGPT). Si no lo tienes, usa el chat. Recibirás el mismo resultado en tarjetas.</span></div></li>
+<li><div><strong>Qué recibes:</strong><span>una página donde aparece un sello en cada tarjeta, con un resumen y una tabla. El kit revisa la página antes de entregártela. <a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">Mira un ejemplo</a> (en portugués).</span></div></li>
+</ul>
+</div>
+</div>
+<div class="pedido">
+<div class="pedido-barra">
+<p>La misma instrucción sirve para los dos formatos. Después de pegarla, borra el texto entre corchetes y escribe tu tema. Por ejemplo: <b>Tema: beber 8 vasos de agua al día</b>.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar la instrucción</span></button>
+</div>
+<pre id="pedidoTxt">Quiero verificar un tema con el método «verdad o narrativa».
+Tema: [ESCRIBE AQUÍ EL TEMA, EL ENLACE O EL TEXTO QUE RECIBISTE]
+
+Reglas (el método completo está en https://github.com/inematds/verdade-ou-narrativa/blob/main/metodo.es.md. Si no puedes abrir el enlace, sigue estas reglas):
+1. Enumera hasta 12 afirmaciones principales sobre el tema. Escribe cada una con tus propias palabras, sin copiar el original.
+2. Ponle un sello a cada afirmación: ✅ Comprobado (medido o documentado), 🟡 Teoría sin pruebas (hipótesis seria que aún no se ha confirmado), ❌ Narrativa (se presenta como un hecho, pero es un relato, una opinión o una exageración, o la fuente dice lo contrario) o ❔ No se pudo verificar.
+3. Cada sello necesita una fuente con enlace. Nunca inventes una fuente. Si no hay fuente, usa el sello ❔. «Sin pruebas» no significa «falso».
+4. Muestra una tarjeta por afirmación. Incluye el sello, la afirmación, una frase bajo «Por qué:» y el enlace bajo «Fuente:».
+5. Al final, muestra un resumen con el número de afirmaciones de cada sello y una frase que diga qué es verdad y qué es narrativa.
+6. Si puedes buscar en internet, hazlo. Si no, avisa al inicio de la respuesta.
+6b. Responde en español.
+Si puedes crear archivos en mi computadora (Claude Code, Codex), descarga https://github.com/inematds/verdade-ou-narrativa, sigue las instrucciones de PAGINA.md y entrégame también la página visual.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>¿Solo quieres ver cómo funciona, sin instalar nada?</h3><p class="mut">Abre <a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">el ejemplo resuelto</a> (en portugués): el video de las 10 dimensiones, con 11 afirmaciones y un sello en cada una.</p></div>
+<div class="bloco"><h3>¿Dónde se descarga?</h3><p class="mut">Para usar el chat no necesitas descargar nada. Para la página visual, el repositorio (la carpeta pública del proyecto en GitHub) está en <a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">github.com/inematds/verdade-ou-narrativa</a>. La instrucción ya le pide a la IA que lo descargue.</p></div>
+<div class="bloco"><h3>¿Tienes perfil técnico?</h3><p class="mut">El <a href="https://github.com/inematds/verdade-ou-narrativa/blob/main/README.es.md" target="_blank" rel="noopener">README</a> explica la plantilla de la página, el verificador y las pruebas.</p></div>
+</div>
+</div></div></section>
+
+<!-- VIDEO: explicavideo verdade-ou-narrativa -->
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>Probado antes de publicar</h2>
+<div class="numeros">
+<div class="numero"><b>43</b><span>tarjetas en 4 pruebas: tres conversaciones (8 vasos de agua, el 10% del cerebro y la Luna que se aleja) y una página visual (también sobre el 10%). Todas incluyen un sello, una explicación y una fuente.</span></div>
+<div class="numero"><b>24 de 31</b><span>enlaces a las fuentes se abrieron automáticamente. Los otros 7 llevan a sitios que bloquean el acceso automático, como Mayo Clinic. Hay que abrirlos a mano.</span></div>
+<div class="numero"><b>~1 min</b><span>por respuesta en la conversación (de 50 a 59 segundos). La página visual tardó menos de 2 minutos y pasó la revisión del kit al primer intento.</span></div>
+<div class="numero"><b>11</b><span>pruebas automáticas del kit. Detectan sellos sin fuente, fuentes sin enlace y restos de texto de la plantilla.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Prueba del 16 de diciembre de 2026 con Claude y búsqueda en internet. Con otra IA, el tiempo y las fuentes pueden variar. Las respuestas completas están en la carpeta <a href="https://github.com/inematds/verdade-ou-narrativa/tree/main/exemplos" target="_blank" rel="noopener">de ejemplos</a> (en portugués).</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Preguntas</p>
+<h2>Preguntas frecuentes</h2>
+<div class="faq">
+<details><summary>¿Cuesta algo?</summary><p>El kit es gratis y abierto. Para el modo conversación, basta con la versión gratuita de ChatGPT, Claude o Gemini. La página visual requiere Claude Code o Codex, que usan un plan de pago de Anthropic u OpenAI.</p></details>
+<details><summary>¿Qué modo elijo?</summary><p>Para salir de dudas rápido, elige el modo conversación. Para compartir, enseñar o guardar la evidencia, elige la página visual. Puedes abrir el archivo en el navegador y enviárselo a otras personas.</p></details>
+<details><summary>¿Por qué un máximo de 12 afirmaciones?</summary><p>Así la IA puede revisar cada una con calma y puedes leerlas todas. Si el tema es más amplio, vuelve a preguntar por la parte que más te interesa.</p></details>
+<details><summary>¿Funciona en otros idiomas?</summary><p>Sí. La instrucción está disponible en portugués, inglés y español. La IA busca fuentes en cualquier idioma.</p></details>
+<details><summary>¿Puedo usarlo con mi clase?</summary><p>Sí. Los 4 sellos sirven para conversar sobre cómo verificar lo que ves en internet. Puedes hablar de qué se midió, qué es una hipótesis y qué es un relato.</p></details>
+<details><summary>¿Qué recibe la IA?</summary><p>Solo lo que pegues en la instrucción. Se aplica la política de privacidad de la IA que uses. No pegues datos personales de nadie.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>¿Qué fue lo último que compartiste sin verificar?</h2>
+<p>El kit Verdade ou Narrativa es gratis en inema.club, directo en internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar la instrucción y empezar</a></div>
+<p class="tresv"><a href="#jeitos">Los 4 sellos</a><a href="https://inematds.github.io/verdade-ou-narrativa/exemplos/dez-dimensoes.html" target="_blank" rel="noopener">El ejemplo de las 10 dimensiones</a> (en portugués)<a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">El proyecto en GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Pie de página">
+    <span>Verdade ou Narrativa · kit de INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/verdade-ou-narrativa" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema oscuro", "copiado": "Copiado", "avisoCopiado": "Instrucción copiada.", "selecione": "Selecciona el texto y copia", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='verdade-ou-narrativa-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
