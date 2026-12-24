@@ -36,6 +36,25 @@ Se você consegue criar arquivos no meu computador (Claude Code, Codex): baixe h
 - [Os 10% do cérebro](https://inematds.github.io/verdade-ou-narrativa/exemplos/cerebro-10-por-cento.html): página visual feita pelo Claude Code seguindo o pedido, no teste de 16/12/2026.
 - Respostas de conversa do mesmo teste: [8 copos de água](exemplos/conversa-agua.md), [10% do cérebro](exemplos/conversa-cerebro.md), [a Lua se afastando](exemplos/conversa-lua.md).
 
+## O que vem no kit
+
+Este kit serve para você ver, afirmação por afirmação, o que é comprovado, o que é teoria sem prova e o que é narrativa no que recebeu, com o link da fonte para conferir. Para isso, você recebe:
+
+**As peças principais**
+
+- **[O pedido pronto](pedido.md)**: pede à sua IA até 12 afirmações do assunto, cada uma com selo, porquê e fonte, e o placar no fim.
+- **[O método dos 4 selos](metodo.md)**: explica à IA quando usar cada selo e proíbe inventar fonte: sem fonte, o selo é "não deu para conferir".
+- **[O roteiro da página visual](PAGINA.md)**: guia o Claude Code ou o Codex, passo a passo, do assunto até a página pronta e conferida.
+- **[O modelo da página](modelo/pagina.html)**: transforma os dados que a IA preenche em cartões com carimbo, placar, barra e tabela, e abre sem internet.
+- **[O conferidor da página](confere.py)**: confere se cada afirmação tem selo válido, porquê e link de fonte. Não abre os links: ler a fonte é com você.
+
+**O que vem junto**
+
+- **[Duas páginas de exemplo](exemplos/dez-dimensoes.html)**: mostram o resultado visual em dois casos: o vídeo das 10 dimensões e o mito dos 10% do cérebro.
+- **[Três conversas de exemplo](exemplos/conversa-agua.md)**: mostram respostas reais da IA sobre os 8 copos de água, os 10% do cérebro e a Lua que se afasta.
+- **[O pedido e o método em inglês e espanhol](pedido.en.md)**: trazem o mesmo pedido e as mesmas regras para quem quer a resposta em outra língua.
+- **[Os testes do conferidor](tests/test_confere.py)**: verificam, em Python, se o conferidor aceita página certa e barra erros como selo sem fonte.
+
 ---
 
 ## Instalação técnica

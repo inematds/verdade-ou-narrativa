@@ -37,6 +37,25 @@ Si puedes crear archivos en mi computadora (Claude Code, Codex): descarga https:
 - Claude Code creó la página visual de [El 10 % del cerebro](https://inematds.github.io/verdade-ou-narrativa/exemplos/cerebro-10-por-cento.html) (en portugués) siguiendo la solicitud en la prueba del 16/12/2026.
 - En los chats de la misma prueba se analizaron [8 vasos de agua](exemplos/conversa-agua.md) (en portugués), [el 10 % del cerebro](exemplos/conversa-cerebro.md) (en portugués) y [el alejamiento de la Luna](exemplos/conversa-lua.md) (en portugués).
 
+## Qué incluye el kit
+
+Este kit te ayuda a ver, afirmación por afirmación, qué está comprobado, qué es teoría sin pruebas y qué es narrativa en lo que recibiste, con el enlace a la fuente para verificarlo. Para eso, recibes lo siguiente:
+
+**Las piezas principales**
+
+- **[La instrucción lista para usar](pedido.es.md)**: le pide a tu IA hasta 12 afirmaciones sobre el tema, cada una con su sello, su explicación y su fuente, y el marcador al final.
+- **[El método de los 4 sellos](metodo.es.md)**: le explica a la IA cuándo usar cada sello y le prohíbe inventar fuentes: si no hay fuente, el sello dice "no se pudo verificar".
+- **[La guía de la página visual (en portugués)](PAGINA.md)**: guía a Claude Code o a Codex, paso a paso, desde el tema hasta la página lista y verificada.
+- **[La plantilla de la página](modelo/pagina.html)**: convierte los datos que completa la IA en tarjetas con sello, marcador, barra y tabla, y se abre sin internet.
+- **[El verificador de la página](confere.py)**: revisa que cada afirmación tenga un sello válido, una explicación y un enlace a la fuente. No abre los enlaces: leer la fuente te toca a ti.
+
+**Qué más incluye**
+
+- **[Dos páginas de ejemplo](exemplos/dez-dimensoes.html)**: muestran el resultado visual en dos casos: el video de las 10 dimensiones y el mito del 10% del cerebro.
+- **[Tres chats de ejemplo (en portugués)](exemplos/conversa-agua.md)**: muestran respuestas reales de la IA sobre los 8 vasos de agua, el 10% del cerebro y la Luna que se aleja.
+- **[La instrucción y el método en inglés y español](pedido.en.md)**: traen la misma instrucción y las mismas reglas para quien quiere la respuesta en otro idioma.
+- **[Las pruebas del verificador](tests/test_confere.py)**: comprueban, en Python, que el verificador acepte una página correcta y rechace errores como un sello sin fuente.
+
 ---
 
 ## Instalación técnica

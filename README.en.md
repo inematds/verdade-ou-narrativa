@@ -37,6 +37,25 @@ If you can create files on my computer (Claude Code, Codex), download https://gi
 - Claude Code followed the prompt to build the visual page for [10% of the brain](https://inematds.github.io/verdade-ou-narrativa/exemplos/cerebro-10-por-cento.html) (in Portuguese) in the December 16, 2026 test.
 - Chat responses from the same test include [8 glasses of water](exemplos/conversa-agua.md) (in Portuguese), [10% of the brain](exemplos/conversa-cerebro.md) (in Portuguese), and [the Moon moving away](exemplos/conversa-lua.md) (in Portuguese).
 
+## What’s in the kit
+
+This kit helps you see, claim by claim, what’s verified, what’s unproven theory, and what’s narrative in what someone sent you, with a link to the source so you can check for yourself. Here’s what you get:
+
+**The main pieces**
+
+- **[The ready-to-use prompt](pedido.en.md)**: asks your AI for up to 12 claims about the topic, each with a label, an explanation, and a source, plus the scorecard at the end.
+- **[The 4-label method](metodo.en.md)**: tells the AI when to use each label and forbids making up sources: if there's no source, the label is "Couldn’t verify."
+- **[The visual page guide (in Portuguese)](PAGINA.md)**: walks Claude Code or Codex, step by step, from the topic to a finished, checked page.
+- **[The page template](modelo/pagina.html)**: turns the data the AI fills in into cards with a stamp, a scorecard, a bar, and a table, and opens without internet.
+- **[The page checker](confere.py)**: checks that every claim has a valid label, an explanation, and a source link. It doesn’t open the links: reading the source is up to you.
+
+**What else is included**
+
+- **[Two example pages](exemplos/dez-dimensoes.html)**: show the visual result for two cases: the 10 dimensions video and the 10% of the brain myth.
+- **[Three example chats (in Portuguese)](exemplos/conversa-agua.md)**: show real AI answers about the 8 glasses of water, the 10% of the brain, and the Moon drifting away.
+- **[The prompt and the method in English and Spanish](pedido.en.md)**: provide the same prompt and the same rules for anyone who wants the answer in another language.
+- **[The checker tests](tests/test_confere.py)**: verify, in Python, that the checker accepts a correct page and catches errors like a label with no source.
+
 ---
 
 ## Technical setup
