@@ -37,6 +37,13 @@ Si puedes crear archivos en mi computadora (Claude Code, Codex): descarga https:
 - Claude Code creó la página visual de [El 10 % del cerebro](https://inematds.github.io/verdade-ou-narrativa/exemplos/cerebro-10-por-cento.html) (en portugués) siguiendo la solicitud en la prueba del 16/12/2026.
 - En los chats de la misma prueba se analizaron [8 vasos de agua](exemplos/conversa-agua.md) (en portugués), [el 10 % del cerebro](exemplos/conversa-cerebro.md) (en portugués) y [el alejamiento de la Luna](exemplos/conversa-lua.md) (en portugués).
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. En el chat, la versión gratuita de ChatGPT, Claude o Gemini basta. Solo la página visual requiere Claude Code o Codex, que usan un plan de pago: consulta el precio en el sitio oficial. El kit no usa clave de API ni cobra por uso.
+
+- **🧠 IA:** Divide el tema en hasta 12 afirmaciones, busca las fuentes, asigna los sellos y, si quieres, completa la página. Consume el límite de tu plan, gratuito o de pago.
+- **⚙️ Programa, sin IA:** El verificador en Python revisa sellos, porqués y enlaces, y el navegador arma tarjetas, marcador y tabla. Corre en tu computadora, sin gastar IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a ver, afirmación por afirmación, qué está comprobado, qué es teoría sin pruebas y qué es narrativa en lo que recibiste, con el enlace a la fuente para verificarlo. Para eso, recibes lo siguiente:

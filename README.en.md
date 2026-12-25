@@ -37,6 +37,13 @@ If you can create files on my computer (Claude Code, Codex), download https://gi
 - Claude Code followed the prompt to build the visual page for [10% of the brain](https://inematds.github.io/verdade-ou-narrativa/exemplos/cerebro-10-por-cento.html) (in Portuguese) in the December 16, 2026 test.
 - Chat responses from the same test include [8 glasses of water](exemplos/conversa-agua.md) (in Portuguese), [10% of the brain](exemplos/conversa-cerebro.md) (in Portuguese), and [the Moon moving away](exemplos/conversa-lua.md) (in Portuguese).
 
+## How much it costs
+
+The guide and the kit are free. For the chat, the free version of ChatGPT, Claude, or Gemini works. Only the visual page requires Claude Code or Codex, which use a paid plan: check the price on the official website. The kit doesn't use an API key or charge per use.
+
+- **🧠 AI:** Breaks the topic into up to 12 claims, finds the sources, assigns the labels, and, if you want, fills in the page. Uses your plan's limit, free or paid.
+- **⚙️ Software, no AI:** The Python checker verifies labels, reasons, and links, and the browser builds the cards, scorecard, and table. It runs on your computer, without using any AI.
+
 ## What’s in the kit
 
 This kit helps you see, claim by claim, what’s verified, what’s unproven theory, and what’s narrative in what someone sent you, with a link to the source so you can check for yourself. Here’s what you get:
